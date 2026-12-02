@@ -40,3 +40,18 @@ func TestNewServerMonitor_SecondCallDoesNotPanic(t *testing.T) {
 	assert.NotPanics(t, func() { second = NewServerMonitor("test-service") })
 	assert.Same(t, first, second)
 }
+
+func TestDefaultBucketsResolution(t *testing.T) {
+	for i := 1; i < len(defaultBuckets); i++ {
+		if defaultBuckets[i] <= defaultBuckets[i-1] {
+			t.Fatalf("buckets not strictly increasing at %d: %v", i, defaultBuckets)
+		}
+		lo, hi := defaultBuckets[i-1], defaultBuckets[i]
+		if lo >= 0.05 && hi <= 3 && hi/lo > 1.5 {
+			t.Errorf("gap %v→%v ratio %.2f > 1.5 in the API latency range", lo, hi, hi/lo)
+		}
+	}
+	if defaultBuckets[0] != 0.001 || defaultBuckets[len(defaultBuckets)-1] != 10 {
+		t.Errorf("range = [%v, %v], want [0.001, 10]", defaultBuckets[0], defaultBuckets[len(defaultBuckets)-1])
+	}
+}

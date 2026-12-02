@@ -39,7 +39,7 @@ const (
 
 var (
 	metricLabels   = []string{"service_name", "method", "endpoint", "status_code", "http_status_code"}
-	defaultBuckets = []float64{.005, .01, .02, .03, .05, .1, .2, .3, .5, 1, 2, 3, 5, 10}
+	defaultBuckets = []float64{.001, .0025, .005, .01, .02, .03, .05, .075, .1, .15, .2, .25, .3, .4, .5, .6, .75, 1, 1.5, 2, 3, 5, 10}
 	monitor        *Monitor
 	monitorOnce    sync.Once
 )
