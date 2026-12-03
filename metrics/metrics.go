@@ -39,19 +39,22 @@ const (
 
 var (
 	metricLabels   = []string{"service_name", "method", "endpoint", "status_code", "http_status_code"}
-	defaultBuckets = []float64{.001, .0025, .005, .01, .02, .03, .05, .075, .1, .15, .2, .25, .3, .4, .5, .6, .75, 1, 1.5, 2, 3, 5, 10}
+	defaultBuckets = []float64{.001, .0025, .005, .01, .02, .03, .05, .075, .1, .15, .2, .25, .3, .4, .5, .6, .75, 1, 1.5, 2, 3, 5, 10, 15, 20, 30, 45, 60}
 	monitor        *Monitor
 	monitorOnce    sync.Once
 )
 
-// NewServerMonitor returns the process-wide Monitor, building and registering
-// its collectors on the first call. Later calls return that same Monitor and
-// ignore serviceName: a Prometheus collector can only be registered once, so
-// re-running the body would panic in MustRegister.
-func NewServerMonitor(serviceName string) *Monitor {
+// NewServerMonitor builds and registers the process-wide Monitor once; later
+// calls return it and ignore serviceName and opts, since re-registering a
+// Prometheus collector panics in MustRegister.
+func NewServerMonitor(serviceName string, opts ...Option) *Monitor {
 	monitorOnce.Do(func() {
 		if serviceName == "" {
 			serviceName = defaultServiceName
+		}
+		cfg := config{Buckets: defaultBuckets}
+		for _, opt := range opts {
+			opt.apply(&cfg)
 		}
 
 		monitor = &Monitor{
@@ -67,7 +70,7 @@ func NewServerMonitor(serviceName string) *Monitor {
 				prom.HistogramOpts{
 					Name:    "request_duration_seconds",
 					Help:    "Histogram of response durationSeconds (seconds) of request that had been handled by the server.",
-					Buckets: defaultBuckets,
+					Buckets: cfg.Buckets,
 				},
 				metricLabels,
 			),
@@ -82,7 +85,7 @@ func NewServerMonitor(serviceName string) *Monitor {
 				prom.HistogramOpts{
 					Name:    "client_request_duration_seconds",
 					Help:    "Histogram of response durationSeconds (seconds) of request that had been handled by the client.",
-					Buckets: defaultBuckets,
+					Buckets: cfg.Buckets,
 				},
 				metricLabels,
 			),

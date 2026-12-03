@@ -51,7 +51,25 @@ func TestDefaultBucketsResolution(t *testing.T) {
 			t.Errorf("gap %v→%v ratio %.2f > 1.5 in the API latency range", lo, hi, hi/lo)
 		}
 	}
-	if defaultBuckets[0] != 0.001 || defaultBuckets[len(defaultBuckets)-1] != 10 {
-		t.Errorf("range = [%v, %v], want [0.001, 10]", defaultBuckets[0], defaultBuckets[len(defaultBuckets)-1])
+	if defaultBuckets[0] != 0.001 || defaultBuckets[len(defaultBuckets)-1] != 60 {
+		t.Errorf("range = [%v, %v], want [0.001, 60]", defaultBuckets[0], defaultBuckets[len(defaultBuckets)-1])
+	}
+}
+
+func TestWithBuckets(t *testing.T) {
+	tests := []struct {
+		name string
+		in   []float64
+		want []float64
+	}{
+		{name: "custom", in: []float64{0.1, 1, 120}, want: []float64{0.1, 1, 120}},
+		{name: "empty keeps default", in: nil, want: defaultBuckets},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := config{Buckets: defaultBuckets}
+			WithBuckets(tt.in...).apply(&cfg)
+			assert.Equal(t, tt.want, cfg.Buckets)
+		})
 	}
 }

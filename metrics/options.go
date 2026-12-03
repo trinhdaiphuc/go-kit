@@ -11,6 +11,7 @@ type Filter func(*http.Request) bool
 type config struct {
 	Filters     []Filter
 	ServiceName string
+	Buckets     []float64
 }
 
 // Option specifies instrumentation configuration options.
@@ -36,5 +37,14 @@ func WithFilter(f ...Filter) Option {
 func WithServiceName(name string) Option {
 	return optionFunc(func(c *config) {
 		c.ServiceName = name
+	})
+}
+
+// WithBuckets sets latency histogram buckets (seconds); only NewServerMonitor reads it.
+func WithBuckets(buckets ...float64) Option {
+	return optionFunc(func(c *config) {
+		if len(buckets) > 0 {
+			c.Buckets = buckets
+		}
 	})
 }

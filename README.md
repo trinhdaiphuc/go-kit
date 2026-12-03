@@ -347,6 +347,8 @@ import (
 func main() {
 	// Initialize server monitor
 	monitor := metrics.NewServerMonitor("service-name")
+	// Optional: override latency buckets (default 1ms–60s)
+	// monitor := metrics.NewServerMonitor("service-name", metrics.WithBuckets(0.01, 0.1, 1, 10, 60))
 
 	// Metrics are automatically collected for:
 	// - HTTP requests (via tripperware)
